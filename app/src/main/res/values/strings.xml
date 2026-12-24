@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Sara</string>
+    <string name="webview_content_description">Sara AI Assistant Interface</string>
+    <string name="error_no_file_app">No app available to open this picker.</string>
+</resources>

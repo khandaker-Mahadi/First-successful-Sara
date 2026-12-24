@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://sara.local data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; connect-src 'none';" />
+  <title>Sara</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Liquid Glass aurora backdrop -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-orb orb-a"></div>
+    <div class="aurora-orb orb-b"></div>
+    <div class="aurora-orb orb-c"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell">
+    <!-- Floating Top Glass Bar -->
+    <header class="top-bar">
+      <button id="btn-menu" class="glass-icon-btn" type="button" aria-label="Open conversations" data-icon="menu"></button>
+
+      <button id="btn-model-pill" class="model-pill glass-surface" type="button" aria-label="Switch model or provider">
+        <span id="model-status-dot" class="status-dot"></span>
+        <span id="model-pill-label" class="model-pill-text">Sara</span>
+        <span class="mini-icon" data-icon="chevronDown"></span>
+      </button>
+
+      <button id="btn-new-chat" class="glass-icon-btn" type="button" aria-label="New chat" data-icon="compose"></button>
+    </header>
+
+    <!-- Scrollable Chat Viewport -->
+    <main id="chat-scroll" class="chat-scroll" role="log" aria-live="polite">
+      <div id="chat-inner" class="chat-inner">
+        <!-- Zero / Empty Kimi-style State -->
+        <section id="empty-state" class="empty-state">
+          <div class="brand-mark glass-lens" aria-hidden="true" data-icon="saraMark"></div>
+          <h1 id="empty-greeting" class="empty-title">Hi, I’m Sara</h1>
+          <p id="empty-subtitle" class="empty-subtitle">Minimal thinking space, powered by your own API.</p>
+
+          <button id="setup-banner-btn" class="setup-pill glass-surface hidden" type="button">
+            <span class="mini-icon accent-icon" data-icon="key"></span>
+            <span id="setup-banner-text">Connect OpenCode, OpenRouter, or Groq</span>
+            <span class="mini-icon muted-icon" data-icon="arrowRight"></span>
+          </button>
+
+          <div id="starter-chips" class="starter-grid">
+            <button class="starter-chip glass-surface" type="button" data-prompt="Summarize this concept in 3 clear bullet points: how attention works in modern LLMs.">
+              <span class="mini-icon muted-icon" data-icon="sparkle"></span>
+              <span>Explain attention in 3 bullets</span>
+            </button>
+            <button class="starter-chip glass-surface" type="button" data-prompt="Write a clean, minimal Python function that retries an async HTTP request with exponential backoff.">
+              <span class="mini-icon muted-icon" data-icon="code"></span>
+              <span>Async retry snippet in Python</span>
+            </button>
+            <button class="starter-chip glass-surface" type="button" data-prompt="Help me draft a concise, polite message declining a meeting while offering two alternative slots.">
+              <span class="mini-icon muted-icon" data-icon="feather"></span>
+              <span>Draft a polite reschedule note</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Dynamic Message Stream -->
+        <div id="messages-list" class="messages-list hidden"></div>
+      </div>
+    </main>
+
+    <!-- Jump to bottom floating pill -->
+    <button id="btn-scroll-bottom" class="scroll-bottom-btn glass-surface hidden" type="button" aria-label="Scroll to bottom" data-icon="arrowDown"></button>
+
+    <!-- Floating Bottom Capsule Composer -->
+    <div class="composer-wrap">
+      <div id="attach-strip" class="attach-strip hidden"></div>
+      <div id="attach-menu" class="attach-menu glass-sheet-surface hidden" role="menu">
+        <button id="btn-pick-image" class="menu-row" type="button" role="menuitem">
+          <span class="mini-icon" data-icon="image"></span>
+          <span>Photo</span>
+        </button>
+        <button id="btn-pick-doc" class="menu-row" type="button" role="menuitem">
+          <span class="mini-icon" data-icon="paperclip"></span>
+          <span>Text or code file</span>
+        </button>
+      </div>
+
+      <div class="composer-capsule glass-surface">
+        <button id="btn-attach" class="composer-icon-btn" type="button" aria-label="Attach photo or file" data-icon="plus"></button>
+        <textarea
+          id="composer-input"
+          class="composer-input"
+          rows="1"
+          placeholder="Message Sara..."
+          aria-label="Message Sara"
+        ></textarea>
+        <button id="btn-send" class="send-btn disabled" type="button" aria-label="Send message" data-icon="arrowUp"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Backdrop -->
+  <div id="scrim" class="scrim hidden"></div>
+
+  <!-- Slide-Over Liquid Glass History Drawer -->
+  <aside id="history-drawer" class="history-drawer glass-sheet-surface" aria-label="Conversation history" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="drawer-logo" data-icon="saraMark"></span>
+        <span class="drawer-title">Sara</span>
+      </div>
+      <button id="btn-drawer-new" class="subtle-icon-btn" type="button" aria-label="Start new chat" data-icon="compose"></button>
+    </div>
+
+    <div class="search-box glass-field">
+      <span class="mini-icon muted-icon" data-icon="search"></span>
+      <input id="history-search" type="search" placeholder="Search chats" aria-label="Search conversations" autocomplete="off" />
+      <button id="btn-clear-search" class="tiny-clear hidden" type="button" aria-label="Clear search" data-icon="x"></button>
+    </div>
+
+    <div id="history-list" class="history-list"></div>
+
+    <div class="drawer-footer">
+      <button id="btn-drawer-settings" class="drawer-footer-btn" type="button">
+        <span class="mini-icon" data-icon="settings"></span>
+        <span>Settings</span>
+      </button>
+      <button id="btn-quick-theme" class="subtle-icon-btn" type="button" aria-label="Cycle theme" data-icon="moon"></button>
+    </div>
+  </aside>
+
+  <!-- Liquid Glass Settings & Model Sheet -->
+  <section id="settings-sheet" class="bottom-sheet glass-sheet-surface" role="dialog" aria-modal="true" aria-label="API and app settings" aria-hidden="true">
+    <div class="sheet-handle-wrap">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Settings</h2>
+      <button id="btn-close-settings" class="subtle-icon-btn" type="button" aria-label="Close settings" data-icon="x"></button>
+    </div>
+
+    <div class="sheet-scroll">
+      <!-- Provider Presets -->
+      <div class="field-group">
+        <span class="field-label">Provider</span>
+        <div id="provider-tabs" class="segmented-pills glass-field"></div>
+        <p id="provider-hint" class="field-hint"></p>
+      </div>
+
+      <!-- Label (for custom) -->
+      <div id="custom-label-group" class="field-group hidden">
+        <label class="field-label" for="input-label">Label</label>
+        <input id="input-label" class="glass-input" type="text" placeholder="My Server" autocomplete="off" />
+      </div>
+
+      <!-- Base URL -->
+      <div class="field-group">
+        <label class="field-label" for="input-base-url">Base URL</label>
+        <input id="input-base-url" class="glass-input mono-input" type="url" placeholder="https://openrouter.ai/api/v1" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div id="opencode-alt-row" class="inline-alt hidden">
+          <button id="btn-opencode-alt" class="tiny-link-btn" type="button">Use legacy Zen URL (opencode.ai/zen/v1)</button>
+        </div>
+      </div>
+
+      <!-- API Key -->
+      <div class="field-group">
+        <div class="label-row">
+          <label class="field-label" for="input-api-key">API Key</label>
+          <span id="saved-key-badge" class="saved-badge hidden"></span>
+        </div>
+        <div class="key-input-wrap">
+          <input id="input-api-key" class="glass-input mono-input" type="password" placeholder="Paste API key (stored encrypted)" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button id="btn-toggle-key" class="key-eye-btn" type="button" aria-label="Show or hide key" data-icon="eye"></button>
+        </div>
+        <div class="key-actions">
+          <span class="micro-note">Encrypted locally in Android Keystore.</span>
+          <button id="btn-clear-key" class="tiny-link-btn danger-text hidden" type="button">Clear key</button>
+        </div>
+      </div>
+
+      <!-- Model ID + Live Fetch -->
+      <div class="field-group">
+        <div class="label-row">
+          <label class="field-label" for="input-model">Model</label>
+          <button id="btn-fetch-models" class="tiny-action-pill glass-surface" type="button">
+            <span class="mini-icon" data-icon="refresh"></span>
+            <span id="fetch-models-label">Fetch models</span>
+          </button>
+        </div>
+        <input id="input-model" class="glass-input mono-input" type="text" placeholder="e.g. llama-3.3-70b-versatile" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div id="model-picker-wrap" class="model-picker-wrap hidden">
+          <div class="model-picker-bar">
+            <input id="model-filter-input" class="glass-input model-filter-input" type="search" placeholder="Filter models..." autocomplete="off" />
+            <button id="btn-filter-free" class="free-filter-chip" type="button">Free only</button>
+          </div>
+          <div id="model-list" class="model-list"></div>
+        </div>
+        <p id="models-error" class="field-error hidden"></p>
+      </div>
+
+      <!-- Save Button -->
+      <button id="btn-save-profile" class="primary-pill-btn" type="button">Save & use provider</button>
+
+      <div class="section-divider"></div>
+
+      <!-- Appearance -->
+      <div class="field-group">
+        <span class="field-label">Appearance</span>
+        <div class="segmented-pills glass-field" id="theme-segmented">
+          <button class="seg-btn" type="button" data-theme-choice="system">
+            <span class="mini-icon" data-icon="monitor"></span>
+            <span>System</span>
+          </button>
+          <button class="seg-btn" type="button" data-theme-choice="light">
+            <span class="mini-icon" data-icon="sun"></span>
+            <span>Light</span>
+          </button>
+          <button class="seg-btn" type="button" data-theme-choice="dark">
+            <span class="mini-icon" data-icon="moon"></span>
+            <span>Dark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reading Scale -->
+      <div class="field-group">
+        <span class="field-label">Text size</span>
+        <div class="segmented-pills glass-field" id="font-segmented">
+          <button class="seg-btn" type="button" data-font-choice="compact">Compact</button>
+          <button class="seg-btn" type="button" data-font-choice="normal">Default</button>
+          <button class="seg-btn" type="button" data-font-choice="large">Large</button>
+        </div>
+      </div>
+
+      <!-- Advanced Disclosure -->
+      <details class="advanced-details glass-field">
+        <summary class="advanced-summary">
+          <span>Advanced</span>
+          <span class="mini-icon chevron-rot" data-icon="chevronDown"></span>
+        </summary>
+        <div class="advanced-body">
+          <div class="field-group">
+            <label class="field-label" for="input-system-prompt">System prompt</label>
+            <textarea id="input-system-prompt" class="glass-input glass-textarea" rows="3" placeholder="Optional instructions for Sara..."></textarea>
+          </div>
+          <div class="field-group">
+            <div class="label-row">
+              <label class="field-label" for="input-temp">Temperature</label>
+              <span id="temp-value" class="mono-val">0.7</span>
+            </div>
+            <input id="input-temp" class="glass-slider" type="range" min="0" max="1.8" step="0.1" value="0.7" />
+          </div>
+          <label class="toggle-row">
+            <span>Stream responses</span>
+            <input id="toggle-streaming" class="glass-switch" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Auto-scroll while replying</span>
+            <input id="toggle-autoscroll" class="glass-switch" type="checkbox" checked />
+          </label>
+        </div>
+      </details>
+
+      <!-- Danger Zone -->
+      <div class="field-group bottom-spacer">
+        <button id="btn-clear-history" class="ghost-danger-btn" type="button">
+          <span class="mini-icon" data-icon="trash"></span>
+          <span>Clear all local chats</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Conversation Action / Rename Dialog -->
+  <div id="modal-dialog" class="modal-dialog glass-sheet-surface hidden" role="dialog" aria-modal="true">
+    <h3 id="modal-title" class="modal-title">Rename chat</h3>
+    <p id="modal-message" class="modal-message hidden"></p>
+    <input id="modal-input" class="glass-input hidden" type="text" maxlength="80" autocomplete="off" />
+    <div class="modal-actions">
+      <button id="btn-modal-cancel" class="modal-btn secondary" type="button">Cancel</button>
+      <button id="btn-modal-confirm" class="modal-btn primary" type="button">Save</button>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="toast glass-surface hidden" role="status" aria-live="polite"></div>
+
+  <script src="icons.js"></script>
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

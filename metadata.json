@@ -1,0 +1,6 @@
+{
+  "name": "Sara",
+  "description": "Minimal Kimi-inspired AI assistant with adaptive Liquid Glass UI and custom OpenAI-compatible API support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
