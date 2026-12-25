@@ -31,7 +31,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK 37
-        run: sdkmanager "platforms;android-37"
+        run: sdkmanager "platforms;android-37.0"
 
       - name: Build Sara APK
         run: |
